@@ -1,0 +1,11 @@
+.gradle/
+.tools/
+.android/
+local.properties
+**/build/
+.idea/
+*.iml
+*.jks
+*.keystore
+.superpowers/
+
