@@ -2,6 +2,18 @@
 
 拾光手记是一款使用 Kotlin、Jetpack Compose 和 Room 开发的原生安卓离线手账。支持按笔记本整理记录，在纸页上自由摆放文字、图片和贴纸，以及手写、涂鸦、整笔擦除和撤销。
 
+## 应用截图
+
+以下截图来自安卓模拟器，使用演示手记。点击可查看大图。
+
+| 首页书架 | 日历筛选 |
+| --- | --- |
+| <a href="docs/screenshots/home.png"><img src="docs/screenshots/home.png" width="270" alt="首页书架和最近手记"></a> | <a href="docs/screenshots/calendar.png"><img src="docs/screenshots/calendar.png" width="270" alt="按日期筛选手记的月历"></a> |
+
+| 手账编辑 | 应用设置 |
+| --- | --- |
+| <a href="docs/screenshots/editor.png"><img src="docs/screenshots/editor.png" width="270" alt="带文字、贴纸和笔迹的手账编辑页"></a> | <a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="270" alt="设置页的版本、备份与恢复和检查更新入口"></a> |
+
 ## 项目目录
 
 ```text
@@ -69,7 +81,7 @@ adb -s 127.0.0.1:16384 shell am start -n com.heyiki.memoirs.app/.MainActivity
 
 ## GitHub 发布
 
-[发布流水线](.github/workflows/release.yml)在推送 `v*` 标签时运行单元测试和 Lint，生成并验证正式签名的 APK，再创建带安装包的 GitHub Release 草稿。检查草稿后，在 GitHub 上手动发布。
+[发布流水线](.github/workflows/release.yml)在推送 `v*` 标签时运行单元测试和 Lint，生成并验证正式签名的 APK，再将 APK 和 `update.json` 附到 GitHub Release 草稿。检查两个附件后，在 GitHub 上发布为正式版。
 
 首次使用时，在仓库 **Settings → Environments** 创建 `release` 环境，添加以下 Secrets：
 
@@ -81,6 +93,8 @@ adb -s 127.0.0.1:16384 shell am start -n com.heyiki.memoirs.app/.MainActivity
 | `ANDROID_KEY_PASSWORD` | 签名密钥密码 |
 
 不要提交密钥库、Base64 内容或密码，并离线备份正式密钥库。发版前在 `app/build.gradle.kts` 更新 `versionName`，并将 `versionCode` 增到比上一版更大。提交并推送后，再推送与版本匹配的标签，例如 `git tag v0.1.0` 和 `git push origin v0.1.0`。用户覆盖安装更新时，包名和正式签名需与上一版保持一致。
+
+用户可在「设置 → 关于拾光手记 → 检查更新」手动查询 `Heyiki/memoirs` 的最新公开正式版。发现更高的 `versionCode` 时，可打开发布页下载新版，再由 Android 确认安装。旧发布没有 `update.json` 时不会被 App 识别；发版时请保留该附件。
 
 ## 数据和权限
 
