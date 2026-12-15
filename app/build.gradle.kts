@@ -15,8 +15,8 @@ android {
         applicationId = "com.heyiki.memoirs.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 1
+        versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull?.let { keystorePath ->
@@ -44,7 +44,7 @@ androidComponents {
     onVariants { variant ->
         // AGP 8.9 exposes APK naming on the implementation, not the public interface.
         val output = variant.outputs.single() as VariantOutputImpl
-        output.outputFileName.set(output.versionName.map { "拾光手记_$it.apk" })
+        output.outputFileName.set(output.versionName.map { "拾光手记v$it.apk" })
     }
 }
 

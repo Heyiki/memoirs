@@ -64,8 +64,8 @@ jobs:
           output_dir=app/build/outputs/apk/release
           version="$(jq -er '.elements[0].versionName' "$output_dir/output-metadata.json")"
           filename="$(jq -er '.elements[0].outputFile' "$output_dir/output-metadata.json")"
-          if [[ "$GITHUB_REF_NAME" != "v$version" || "$filename" != "拾光手记_$version.apk" ]]; then
-            echo "::error::The tag must be v$version and the APK must be named 拾光手记_$version.apk."
+          if [[ "$GITHUB_REF_NAME" != "v$version" || "$filename" != "拾光手记v$version.apk" ]]; then
+            echo "::error::The tag must be v$version and the APK must be named 拾光手记v$version.apk."
             exit 1
           fi
           apk="$output_dir/$filename"
@@ -73,12 +73,15 @@ jobs:
           jq -e '{applicationId, versionCode: .elements[0].versionCode, versionName: .elements[0].versionName}
             | select((.applicationId | type) == "string" and (.versionCode | type) == "number" and .versionCode > 0)' \
             "$output_dir/output-metadata.json" > "$RUNNER_TEMP/update.json"
-          printf 'RELEASE_APK=%s\n' "$apk" >> "$GITHUB_ENV"
+          # GitHub sanitizes attachment filenames used in download URLs.
+          release_apk="$RUNNER_TEMP/TimeJournal-v$version.apk"
+          cp -- "$apk" "$release_apk"
+          printf 'RELEASE_APK=%s\nRELEASE_APK_LABEL=%s\n' "$release_apk" "$filename" >> "$GITHUB_ENV"
 
       - name: Create draft GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$RELEASE_APK#${RELEASE_APK##*/}" "$RUNNER_TEMP/update.json" \
+          gh release create "$GITHUB_REF_NAME" "$RELEASE_APK#$RELEASE_APK_LABEL" "$RUNNER_TEMP/update.json" \
             --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
             --title "拾光手记 $GITHUB_REF_NAME" --generate-notes

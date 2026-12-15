@@ -53,7 +53,7 @@ memoirs/
 └── build.ps1                          # Windows 本地构建、测试和 Lint 入口
 ```
 
-`.tools/` 和 `local.properties` 是本机工具与 SDK 配置，不提交到 Git。调试 APK 生成在 `app/build/outputs/apk/debug/`，文件名为 `拾光手记_<versionName>.apk`，同目录的 `output-metadata.json` 会记录实际文件名。
+`.tools/` 和 `local.properties` 是本机工具与 SDK 配置，不提交到 Git。调试 APK 生成在 `app/build/outputs/apk/debug/`，文件名为 `拾光手记v<versionName>.apk`，同目录的 `output-metadata.json` 会记录实际文件名。
 
 ## 本机开发
 
@@ -67,7 +67,7 @@ memoirs/
 
 ```powershell
 adb connect 127.0.0.1:16384
-adb -s 127.0.0.1:16384 install -r "app/build/outputs/apk/debug/拾光手记_0.1.1.apk"
+adb -s 127.0.0.1:16384 install -r "app/build/outputs/apk/debug/拾光手记v0.1.0.apk"
 adb -s 127.0.0.1:16384 shell am start -n com.heyiki.memoirs.app/.MainActivity
 ```
 
@@ -82,6 +82,8 @@ adb -s 127.0.0.1:16384 shell am start -n com.heyiki.memoirs.app/.MainActivity
 ## GitHub 发布
 
 [发布流水线](.github/workflows/release.yml)在推送 `v*` 标签时运行单元测试和 Lint，生成并验证正式签名的 APK，再将 APK 和 `update.json` 附到 GitHub Release 草稿。检查两个附件后，在 GitHub 上发布为正式版。
+
+GitHub 下载地址和实际下载的文件使用 `TimeJournal-v<versionName>.apk`，发布页显示为 `拾光手记v<versionName>.apk`。
 
 首次使用时，在仓库 **Settings → Environments** 创建 `release` 环境，添加以下 Secrets：
 
