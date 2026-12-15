@@ -1,0 +1,75 @@
+name: Android Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android SDK components
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Run unit tests and Lint
+        run: bash gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug
+
+      - name: Build and verify signed APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          : "${ANDROID_KEYSTORE_BASE64:?Configure ANDROID_KEYSTORE_BASE64}"
+          : "${ANDROID_KEYSTORE_PASSWORD:?Configure ANDROID_KEYSTORE_PASSWORD}"
+          : "${ANDROID_KEY_ALIAS:?Configure ANDROID_KEY_ALIAS}"
+          : "${ANDROID_KEY_PASSWORD:?Configure ANDROID_KEY_PASSWORD}"
+          export ANDROID_KEYSTORE_PATH
+          ANDROID_KEYSTORE_PATH="$(mktemp "$RUNNER_TEMP/android-release.XXXXXX")"
+          trap 'rm -f -- "$ANDROID_KEYSTORE_PATH"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          unset ANDROID_KEYSTORE_BASE64
+          bash gradlew --no-daemon :app:assembleRelease
+
+          output_dir=app/build/outputs/apk/release
+          version="$(jq -er '.elements[0].versionName' "$output_dir/output-metadata.json")"
+          filename="$(jq -er '.elements[0].outputFile' "$output_dir/output-metadata.json")"
+          if [[ "$GITHUB_REF_NAME" != "v$version" || "$filename" != "拾光手记_$version.apk" ]]; then
+            echo "::error::The tag must be v$version and the APK must be named 拾光手记_$version.apk."
+            exit 1
+          fi
+          apk="$output_dir/$filename"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk"
+          printf 'RELEASE_APK=%s\n' "$apk" >> "$GITHUB_ENV"
+
+      - name: Create draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$RELEASE_APK#${RELEASE_APK##*/}" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "拾光手记 $GITHUB_REF_NAME" --generate-notes

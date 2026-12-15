@@ -9,7 +9,7 @@ Environment: Windows, Java 21.0.8, Gradle 8.11.1, Android SDK 35 / Build Tools 3
 - [x] Five Android instrumentation tests: Room close/reopen, image-copy and backup round-trip, invalid archive preservation, measured text overflow, full text/ink/erase/undo/paging/reading interaction.
 - [x] Android lint: no errors.
 - [x] APK installs and starts in MuMu; home, dated draft creation and reading are visible.
-- [x] Final APK has no internet, broad media/storage, camera, microphone, location, contacts or notification permission. AndroidX adds only the app-private signature permission `com.example.memoirs.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
+- [x] Final APK has no internet, broad media/storage, camera, microphone, location, contacts or notification permission. AndroidX adds only the app-private signature permission `com.heyiki.memoirs.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
 
 ## Still Required Before Release
 

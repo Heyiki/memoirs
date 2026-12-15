@@ -16,14 +16,14 @@
 - 各页大小固定，可单独换纸样、手动加页；坐标不依赖屏幕尺寸。
 - 只访问用户选中的文件；首版不主动联网，不启用手账的系统自动云备份。
 - 第一版范围外：账号、云同步、联网素材盒、成品图片分享、手写识别和自动分页。
-- 下文包路径暂用 `com.example.memoirs` 创建开发版；正式发行前更换为发行方控制的应用 ID。开发先以 API 26 为最低兼容目标，首个应用提交记录实际使用的 SDK、JDK 和依赖版本；发布目标 SDK 按发布渠道的届时要求核对。
+- 下文包路径暂用 `com.heyiki.memoirs.app` 创建开发版；正式发行前更换为发行方控制的应用 ID。开发先以 API 26 为最低兼容目标，首个应用提交记录实际使用的 SDK、JDK 和依赖版本；发布目标 SDK 按发布渠道的届时要求核对。
 - 当前目录只有文档，不是 Git 仓库；执行开始时初始化 Git 并提交文档基线。现已找到 Java 21 和 adb；默认路径未发现 SDK platforms。在执行任务 1 时核对 SDK 实际位置，并按所选工具链使用兼容 JDK；不要提交本机 SDK 路径。测试命令在 Windows 项目根目录执行。
 
 - 开发与功能验收先用 Android Emulator：主虚拟设备验证完整流程，再用不同窗口尺寸和不提供照片选择器的镜像补测排版及文件选择回退。触控笔手感、实体屏幕多指体验和厂商系统差异保留为真机补测，不阻塞开发。
 
 ## 文件结构与接口
 
-下列 `.kt` 路径相对于 `app/src/main/java/com/example/memoirs/`；JVM 测试和设备测试分别放在 `app/src/test/java/com/example/memoirs/` 与 `app/src/androidTest/java/com/example/memoirs/`，沿用相同子目录。
+下列 `.kt` 路径相对于 `app/src/main/java/com/heyiki/memoirs/app/`；JVM 测试和设备测试分别放在 `app/src/test/java/com/heyiki/memoirs/app/` 与 `app/src/androidTest/java/com/heyiki/memoirs/app/`，沿用相同子目录。
 
 | 路径 | 职责 |
 | --- | --- |

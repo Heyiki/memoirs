@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">拾页</string>
+    <string name="app_name">拾光手记</string>
+    <string name="app_name_en" translatable="false">Time Journal</string>
 </resources>

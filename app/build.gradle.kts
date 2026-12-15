@@ -1,3 +1,5 @@
+import com.android.build.api.variant.impl.VariantOutputImpl
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -7,15 +9,24 @@ plugins {
 }
 
 android {
-    namespace = "com.example.memoirs"
+    namespace = "com.heyiki.memoirs.app"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.example.memoirs"
+        applicationId = "com.heyiki.memoirs.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull?.let { keystorePath ->
+        signingConfigs.create("release") {
+            storeFile = file(keystorePath)
+            storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").get()
+            keyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").get()
+            keyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").get()
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("release")
     }
     buildFeatures { compose = true }
     compileOptions {
@@ -24,6 +35,14 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+}
+
+androidComponents {
+    onVariants { variant ->
+        // AGP 8.9 exposes APK naming on the implementation, not the public interface.
+        val output = variant.outputs.single() as VariantOutputImpl
+        output.outputFileName.set(output.versionName.map { "拾光手记_$it.apk" })
+    }
 }
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
