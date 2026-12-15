@@ -67,7 +67,7 @@ memoirs/
 
 ```powershell
 adb connect 127.0.0.1:16384
-adb -s 127.0.0.1:16384 install -r "app/build/outputs/apk/debug/拾光手记_0.1.0.apk"
+adb -s 127.0.0.1:16384 install -r "app/build/outputs/apk/debug/拾光手记_0.1.1.apk"
 adb -s 127.0.0.1:16384 shell am start -n com.heyiki.memoirs.app/.MainActivity
 ```
 
