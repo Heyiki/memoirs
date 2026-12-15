@@ -471,6 +471,7 @@ private fun SettingsScreen(state: JournalAppState, media: MediaStore, back: () -
     val scope = rememberCoroutineScope()
     val appName = stringResource(R.string.app_name)
     val englishName = stringResource(R.string.app_name_en)
+    var details by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var confirm by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -530,28 +531,56 @@ private fun SettingsScreen(state: JournalAppState, media: MediaStore, back: () -
         topBar = { TopAppBar(title = { Text("设置") }, navigationIcon = { ToolButton(Icons.AutoMirrored.Outlined.ArrowBack, "返回", enabled = !busy, onClick = back) },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Surface)) },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-            Text("备份与恢复", Modifier.padding(24.dp), color = Teal, fontWeight = FontWeight.SemiBold)
-            ListItem(headlineContent = { Text("导出全部手账（分卷）") }, supportingContent = { Text("备份笔记本、纸页、笔迹、照片、贴纸与自定义字体") },
-                leadingContent = { Icon(Icons.Outlined.SaveAlt, null) }, modifier = Modifier.clickable(enabled = !busy) { confirm = "export" })
-            ListItem(headlineContent = { Text("从分卷备份恢复") }, supportingContent = { Text("选择整套分卷所在的目录，保留现有手账") },
-                leadingContent = { Icon(Icons.Outlined.FolderOpen, null) }, modifier = Modifier.clickable(enabled = !busy) { confirm = "restore" })
-            if (busy) {
-                LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 24.dp))
-                Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(status, Modifier.weight(1f))
-                    TextButton(onClick = { task?.cancel() }) { Text("暂停") }
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            SettingsHeader(appName, englishName)
+            SettingsGroup("备份与恢复") {
+                SettingsRow("导出全部手账（分卷）", "备份手账、照片、贴纸与字体",
+                    Icons.Outlined.SaveAlt, Color(0xFFF8E3C5), enabled = !busy) { confirm = "export" }
+                SettingsRowDivider()
+                SettingsRow("从分卷备份恢复", "导入备份，保留现有手账",
+                    Icons.Outlined.FolderOpen, Color(0xFFE7EBD6), enabled = !busy) { confirm = "restore" }
+                if (busy) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(status, Modifier.weight(1f))
+                        TextButton(onClick = { task?.cancel() }) { Text("暂停") }
+                    }
                 }
             }
-            HorizontalDivider(Modifier.padding(24.dp))
-            Text("隐私与权限", Modifier.padding(horizontal = 24.dp), color = Teal, fontWeight = FontWeight.SemiBold)
-            Text("${appName}无需账号，不主动上传手账。日记、笔迹和图片保存在这台设备上；清理缓存不会删除手账，清除应用数据或卸载会删除本地内容。请定期将备份保存到应用目录之外。", Modifier.padding(24.dp), lineHeight = 23.sp)
-            Text("插图时仅访问你通过系统选择器选中的文件，导入后保留本地副本。移除纸面图片后，其他引用它的纸页仍可使用。不会申请全量相册、全盘存储、位置、相机、麦克风、通讯录或通知权限。", Modifier.padding(horizontal = 24.dp), lineHeight = 23.sp)
-            Text("备份文件包含私人内容，请妥善保管。若在系统选择器中选择网盘，文件将交给该网盘提供方。应用不启用手账的系统自动云备份。", Modifier.padding(24.dp), lineHeight = 23.sp)
-            Text("字体", Modifier.padding(horizontal = 24.dp), color = Teal, fontWeight = FontWeight.SemiBold)
-            Text("内置${journalFonts.values.joinToString("、") { it.name }}，采用 SIL Open Font License 1.1。完整许可随应用提供。导入字体仅使用系统文件选择器读取你选中的 TTF / OTF，并保存在本机。", Modifier.padding(24.dp), lineHeight = 23.sp)
-            Text(if (appName == englishName) appName else "$appName · $englishName", Modifier.padding(24.dp), color = Teal)
+            SettingsGroup("关于$appName") {
+                UpdateSettings(enabled = !busy)
+                SettingsRowDivider()
+                SettingsRow("隐私与权限", "了解手账如何保存、应用访问了什么",
+                    Icons.Outlined.Shield, Color(0xFFE7EBD6), enabled = !busy) { details = "隐私与权限" }
+                SettingsRowDivider()
+                SettingsRow("字体与许可", "查看内置字体和使用许可",
+                    Icons.Outlined.TextFields, Color(0xFFF5DFD9), enabled = !busy) { details = "字体与许可" }
+            }
         }
+    }
+    details?.let { title ->
+        AlertDialog(
+            onDismissRequest = { details = null },
+            title = { Text(title) },
+            text = {
+                Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (title == "隐私与权限") {
+                        Text("${appName}无需账号，不主动上传手账。日记、笔迹和图片保存在这台设备上；清理缓存不会删除手账，清除应用数据或卸载会删除本地内容。请定期将备份保存到应用目录之外。")
+                        Text("插图时仅访问你通过系统选择器选中的文件，导入后保留本地副本。移除纸面图片后，其他引用它的纸页仍可使用。不会申请全量相册、全盘存储、位置、相机、麦克风、通讯录或通知权限。")
+                        Text("备份文件包含私人内容，请妥善保管。若在系统选择器中选择网盘，文件将交给该网盘提供方。应用不启用手账的系统自动云备份。")
+                        Text("仅在你点击检查更新时访问 GitHub 的公开发布信息，不上传手记或附件。")
+                    } else {
+                        Text("内置${journalFonts.values.joinToString("、") { it.name }}，采用 SIL Open Font License 1.1。完整许可随应用提供。")
+                        Text("导入字体仅使用系统文件选择器读取你选中的 TTF / OTF，并保存在本机。")
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { details = null }) { Text("关闭") } },
+        )
     }
     confirm?.let { action ->
         AlertDialog(onDismissRequest = { confirm = null }, title = { Text(if (action == "export") "导出备份" else "恢复备份") },
