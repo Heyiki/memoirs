@@ -31,8 +31,14 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Install Android SDK components
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Check preinstalled Android SDK components
+        run: |
+          : "${ANDROID_HOME:?Android SDK is not configured on the runner}"
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ||
+                ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]]; then
+            echo "::error::The runner must provide Android SDK Platform 35 and Build Tools 35.0.0."
+            exit 1
+          fi
 
       - name: Run unit tests and Lint
         run: bash gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug
